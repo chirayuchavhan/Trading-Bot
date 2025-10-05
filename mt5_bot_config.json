@@ -1,0 +1,10 @@
+{
+    "symbol": "EURUSDm",
+    "lot_size": "0.01",
+    "stop_loss": "50",
+    "take_profit": "100",
+    "max_trades": "1000",
+    "timeframe": "M3",
+    "fast_sma": "9",
+    "slow_sma": "21"
+}

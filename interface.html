@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MT5 Trading Bot</title>
+  <style>
+    :root {
+      --primary-color: #2a56c6;
+      --secondary-color: #5b7bd6;
+      --success-color: #22c55e;
+      --danger-color: #ef4444;
+      --warning-color: #f59e0b;
+      --light-bg: #f8fafc;
+      --dark-bg: #1e293b;
+      --card-bg: #ffffff;
+      --text-primary: #334155;
+      --text-secondary: #64748b;
+      --border-color: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--light-bg);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background-color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-color);
+      font-weight: bold;
+    }
+
+    main {
+      flex: 1;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 2rem;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      height: fit-content;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 0.375rem;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      font-weight: 500;
+      text-align: center;
+      border: none;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary-color);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-color);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .log-container {
+      height: 600px;
+      background-color: var(--card-bg);
+      border-radius: 0.5rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 1rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-body {
+      flex: 1;
+      padding: 1rem;
+      overflow-y: auto;
+      background-color: #f8fafc;
+      font-family: "Consolas", monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .log-entry {
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .log-time {
+      color: var(--text-secondary);
+      margin-right: 0.5rem;
+    }
+
+    .log-buy {
+      color: var(--success-color);
+      font-weight: 500;
+    }
+
+    .log-sell {
+      color: var(--danger-color);
+      font-weight: 500;
+    }
+
+    .log-info {
+      color: var(--primary-color);
+    }
+
+    .log-warning {
+      color: var(--warning-color);
+    }
+
+    .log-error {
+      color: var(--danger-color);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    .status-indicator.active {
+      background-color: rgba(34, 197, 94, 0.1);
+      color: var(--success-color);
+    }
+
+    .status-indicator.inactive {
+      background-color: rgba(100, 116, 139, 0.1);
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-dot.active {
+      background-color: var(--success-color);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    .status-dot.inactive {
+      background-color: var(--text-secondary);
+    }
+
+    .summary-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .summary-card {
+      background-color: var(--card-bg);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-title {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .summary-card.buy .summary-value {
+      color: var(--success-color);
+    }
+
+    .summary-card.sell .summary-value {
+      color: var(--danger-color);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .stats-row:last-child {
+      border-bottom: none;
+    }
+
+    .stats-label {
+      color: var(--text-secondary);
+    }
+
+    .stats-value {
+      font-weight: 500;
+    }
+
+    .disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background-color: var(--card-bg);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">M5</div>
+      <span>MT5 Trading Bot</span>
+    </div>
+    <div id="connection-status" class="status-indicator inactive">
+      <div class="status-dot inactive"></div>
+      <span>Disconnected</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="control-panel">
+      <div class="card">
+        <h2 class="card-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 7h-9"></path>
+            <path d="M14 17H5"></path>
+            <circle cx="17" cy="17" r="3"></circle>
+            <circle cx="7" cy="7" r="3"></circle>
+          </svg>
+          Trading Parameters
+        </h2>
+
+        <div class="form-group">
+          <label for="symbol">Symbol</label>
+          <input type="text" id="symbol" class="form-control" value="BTCUSDm">
+        </div>
+
+        <div class="form-group">
+          <label for="lot-size">Lot Size</label>
+          <input type="number" id="lot-size" class="form-control" value="0.01" min="0.01" step="0.01">
+        </div>
+
+        <div class="form-group">
+          <label for="stop-loss">Stop Loss (points)</label>
+          <input type="number" id="stop-loss" class="form-control" value="200" min="10" step="10">
+        </div>
+
+        <div class="form-group">
+          <label for="take-profit">Take Profit (points)</label>
+          <input type="number" id="take-profit" class="form-control" value="400" min="10" step="10">
+        </div>
+
+        <div class="form-group">
+          <label for="max-trades">Max Trades</label>
+          <input type="number" id="max-trades" class="form-control" value="1000" min="1">
+        </div>
+
+        <div class="btn-group">
+          <button id="start-btn" class="btn btn-primary">Start Trading</button>
+          <button id="stop-btn" class="btn btn-danger" disabled>Stop Trading</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem;">
+        <h2 class="card-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20v-6M6 20V10M18 20V4"></path>
+          </svg>
+          Trading Summary
+        </h2>
+
+        <div class="summary-panel">
+          <div class="summary-card buy">
+            <div class="summary-title">Buy Trades</div>
+            <div id="buy-count" class="summary-value">0</div>
+          </div>
+          <div class="summary-card sell">
+            <div class="summary-title">Sell Trades</div>
+            <div id="sell-count" class="summary-value">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-title">Total Trades</div>
+            <div id="total-count" class="summary-value">0</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="stats-row">
+            <span class="stats-label">Current Symbol</span>
+            <span id="current-symbol" class="stats-value">BTCUSDm</span>
+          </div>
+          <div class="stats-row">
+            <span class="stats-label">Current Lot Size</span>
+            <span id="current-lot" class="stats-value">0.01</span>
+          </div>
+          <div class="stats-row">
+            <span class="stats-label">Stop Loss</span>
+            <span id="current-sl" class="stats-value">200 points</span>
+          </div>
+          <div class="stats-row">
+            <span class="stats-label">Take Profit</span>
+            <span id="current-tp" class="stats-value">400 points</span>
+          </div>
+          <div class="stats-row">
+            <span class="stats-label">Status</span>
+            <span id="bot-status" class="stats-value">Idle</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-container">
+      <div class="log-header">
+        <span>Trading Log</span>
+        <button id="clear-log-btn" class="btn btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Clear Log</button>
+      </div>
+      <div id="log-output" class="log-body"></div>
+    </div>
+  </main>
+
+  <footer>
+    © 2025 MT5 Trading Bot | Powered by MetaTrader 5 API
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.min.js"></script>
+  <script>
+    // Connect to the backend
+    const socket = io();
+    const logOutput = document.getElementById('log-output');
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const clearLogBtn = document.getElementById('clear-log-btn');
+    const connectionStatus = document.getElementById('connection-status');
+    const botStatus = document.getElementById('bot-status');
+    const buyCount = document.getElementById('buy-count');
+    const sellCount = document.getElementById('sell-count');
+    const totalCount = document.getElementById('total-count');
+    const currentSymbol = document.getElementById('current-symbol');
+    const currentLot = document.getElementById('current-lot');
+    const currentSL = document.getElementById('current-sl');
+    const currentTP = document.getElementById('current-tp');
+
+    // Log message to the log output
+    function log(message, type = 'info') {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString();
+      const dateStr = now.toLocaleDateString();
+      
+      const logEntry = document.createElement('div');
+      logEntry.className = 'log-entry';
+      
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'log-time';
+      timeSpan.textContent = `[${dateStr} ${timeStr}]`;
+      
+      const messageSpan = document.createElement('span');
+      messageSpan.className = `log-${type}`;
+      messageSpan.textContent = ` ${message}`;
+      
+      logEntry.appendChild(timeSpan);
+      logEntry.appendChild(messageSpan);
+      
+      logOutput.appendChild(logEntry);
+      logOutput.scrollTop = logOutput.scrollHeight;
+    }
+
+    // Update connection status
+    function updateConnectionStatus(connected) {
+      if (connected) {
+        connectionStatus.className = 'status-indicator active';
+        connectionStatus.innerHTML = '<div class="status-dot active"></div><span>Connected</span>';
+      } else {
+        connectionStatus.className = 'status-indicator inactive';
+        connectionStatus.innerHTML = '<div class="status-dot inactive"></div><span>Disconnected</span>';
+      }
+    }
+
+    // Update trading statistics
+    function updateStats(data) {
+      buyCount.textContent = data.buyTrades || 0;
+      sellCount.textContent = data.sellTrades || 0;
+      totalCount.textContent = (data.buyTrades || 0) + (data.sellTrades || 0);
+      
+      if (data.symbol) {
+        currentSymbol.textContent = data.symbol;
+      }
+      
+      if (data.lot) {
+        currentLot.textContent = data.lot;
+      }
+      
+      if (data.sl) {
+        currentSL.textContent = `${data.sl} points`;
+      }
+      
+      if (data.tp) {
+        currentTP.textContent = `${data.tp} points`;
+      }
+    }
+
+    // Update bot status
+    function updateBotStatus(status) {
+      botStatus.textContent = status;
+    }
+
+    // Socket.io event listeners
+    socket.on('connect', () => {
+      updateConnectionStatus(true);
+      log('Connected to server', 'info');
+    });
+
+    socket.on('disconnect', () => {
+      updateConnectionStatus(false);
+      log('Disconnected from server', 'error');
+      updateBotStatus('Disconnected');
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+
+    socket.on('log', (data) => {
+      log(data.message, data.type || 'info');
+    });
+
+    socket.on('status', (data) => {
+      updateBotStatus(data.status);
+      updateStats(data);
+    });
+
+    socket.on('trade', (data) => {
+      if (data.type === 'buy') {
+        log(`Buy trade executed for ${data.symbol}. Total Buy Trades: ${data.buyTrades}`, 'buy');
+      } else if (data.type === 'sell') {
+        log(`Sell trade executed for ${data.symbol}. Total Sell Trades: ${data.sellTrades}`, 'sell');
+      }
+      updateStats(data);
+    });
+
+    socket.on('error', (data) => {
+      log(data.message, 'error');
+    });
+
+    // Button event listeners
+    startBtn.addEventListener('click', () => {
+      const tradingParams = {
+        symbol: document.getElementById('symbol').value,
+        lotSize: parseFloat(document.getElementById('lot-size').value),
+        stopLoss: parseInt(document.getElementById('stop-loss').value),
+        takeProfit: parseInt(document.getElementById('take-profit').value),
+        maxTrades: parseInt(document.getElementById('max-trades').value)
+      };
+      
+      socket.emit('start_trading', tradingParams);
+      
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      updateBotStatus('Starting...');
+      
+      // Update display values
+      currentSymbol.textContent = tradingParams.symbol;
+      currentLot.textContent = tradingParams.lotSize;
+      currentSL.textContent = `${tradingParams.stopLoss} points`;
+      currentTP.textContent = `${tradingParams.takeProfit} points`;
+      
+      log(`Starting trading with parameters: ${JSON.stringify(tradingParams)}`, 'info');
+    });
+
+    stopBtn.addEventListener('click', () => {
+      socket.emit('stop_trading');
+      
+      stopBtn.disabled = true;
+      updateBotStatus('Stopping...');
+      
+      log('Stopping trading bot...', 'warning');
+    });
+
+    clearLogBtn.addEventListener('click', () => {
+      logOutput.innerHTML = '';
+      log('Log cleared', 'info');
+    });
+
+    // Initialize
+    log('MT5 Trading Bot UI loaded', 'info');
+    updateConnectionStatus(false);
+    updateBotStatus('Idle');
+  </script>
+</body>
+</html>
